@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<UseWindowsForms>true</UseWindowsForms>
+		<LangVersion>latest</LangVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+
+		<Compile Include="Question.fs" />
+		<Compile Include="QuizData.fs" />
+		<Compile Include="QuizLogic.fs" />
+		<Compile Include="StartForm.fs" />
+		<Compile Include="MainForm.fs" />
+		<Compile Include="Program.fs" />
+	</ItemGroup>
+
+</Project>
