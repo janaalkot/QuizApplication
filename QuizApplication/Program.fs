@@ -19,9 +19,12 @@ let main _ =
             previousForm.Close()
             previousForm.Dispose()
 
+    let totalQuestions = QuizData.questions.Count
+    let totalMarks = QuizLogic.calculateTotalMarks QuizData.questions
+
     let rec showStartForm () =
         let startForm =
-            StartForm.createStartForm (fun studentName ->
+            StartForm.createStartForm totalQuestions totalMarks (fun studentName ->
                 showMainForm studentName
             )
 
@@ -34,7 +37,6 @@ let main _ =
                 QuizData.questions
                 (fun answers ->
                     let score = QuizLogic.calculateScore QuizData.questions answers
-                    let totalMarks = QuizLogic.calculateTotalMarks QuizData.questions
                     let percentage = QuizLogic.calculatePercentage score totalMarks
                     let feedback = QuizLogic.getFeedback percentage
 
