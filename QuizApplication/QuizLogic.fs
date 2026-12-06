@@ -6,34 +6,10 @@ open Question
 
 
 let checkAnswer (question: Question) (answer: string) =
-
-    let normalizedAnswer = answer.Trim()
-
-    let allCorrectAnswers =
-        question.CorrectAnswer :: question.AcceptedAnswers
-
-    let isCorrect =
-        allCorrectAnswers
-        |> List.exists (fun correctAnswer ->
-            normalizedAnswer.Equals(
-                correctAnswer.Trim(),
-                System.StringComparison.OrdinalIgnoreCase
-            )
-        )
-
-    if isCorrect then
+    if question.IsCorrect(answer) then
         question.Marks
     else
         0
-let testQuestion = {
-    Id = 1
-    Text = "What is 5 + 3?"
-    Type = MultipleChoice
-    Choices = ["6"; "7"; "8"; "9"]
-    CorrectAnswer = "8"
-    AcceptedAnswers = []
-    Marks = 2
-}
 
 
 let calculateScore
