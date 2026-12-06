@@ -2,6 +2,7 @@ module ResultForm
 
 open System
 open System.Drawing
+open System.Drawing.Drawing2D
 open System.Windows.Forms
 
 let createResultForm
@@ -15,81 +16,161 @@ let createResultForm
 
     let form = new Form()
     form.Text <- "Quiz Results"
-    form.Size <- Size(800, 500)
+    form.ClientSize <- Size(820, 540)
     form.StartPosition <- FormStartPosition.CenterScreen
-    form.BackColor <- Color.White
+    form.BackColor <- Theme.Background
     form.FormBorderStyle <- FormBorderStyle.FixedSingle
     form.MaximizeBox <- false
 
-    let titleLabel = new Label()
-    titleLabel.Text <- "Quiz Results"
-    titleLabel.Font <- new Font("Arial", 26.0f, FontStyle.Bold)
-    titleLabel.Size <- Size(740, 50)
-    titleLabel.Location <- Point(20, 50)
-    titleLabel.TextAlign <- ContentAlignment.MiddleCenter
+    // Top Header Bar (#2C2A4A)
+    let headerBar = new Theme.BufferedPanel()
+    headerBar.Location <- Point(0, 0)
+    headerBar.Size <- Size(820, 64)
+    headerBar.BackColor <- Theme.Dark
+
+    let headerTitle = new Label()
+    headerTitle.Text <- "Quiz Results"
+    headerTitle.Font <- new Font("Segoe UI", 17.0f, FontStyle.Bold)
+    headerTitle.ForeColor <- Color.White
+    headerTitle.BackColor <- Color.Transparent
+    headerTitle.Size <- Size(820, 64)
+    headerTitle.Location <- Point(0, 0)
+    headerTitle.TextAlign <- ContentAlignment.MiddleCenter
+
+    headerBar.Controls.Add(headerTitle)
+
+    // Centered Results Card
+    let card = Theme.createCardPanel (Point(120, 92)) (Size(580, 412)) 18.0f true
 
     let studentLabel = new Label()
     studentLabel.Text <- sprintf "Student: %s" studentName
-    studentLabel.Font <- new Font("Arial", 14.0f)
-    studentLabel.Size <- Size(740, 35)
-    studentLabel.Location <- Point(20, 125)
+    studentLabel.Font <- Theme.fontSubheading
+    studentLabel.ForeColor <- Theme.Secondary
+    studentLabel.BackColor <- Color.Transparent
+    studentLabel.Size <- Size(520, 30)
+    studentLabel.Location <- Point(30, 24)
     studentLabel.TextAlign <- ContentAlignment.MiddleCenter
 
-    let scoreLabel = new Label()
-    scoreLabel.Text <- sprintf "Score: %d / %d" score totalMarks
-    scoreLabel.Font <- new Font("Arial", 20.0f, FontStyle.Bold)
-    scoreLabel.Size <- Size(740, 40)
-    scoreLabel.Location <- Point(20, 175)
-    scoreLabel.TextAlign <- ContentAlignment.MiddleCenter
+    let (accentColor, badgeSoftBg) =
+        if percentage >= 75.0 then (Theme.Success, Theme.SuccessSoft)
+        elif percentage >= 50.0 then (Theme.Warning, Theme.WarningSoft)
+        else (Theme.Danger, Theme.DangerSoft)
 
-    let percentageLabel = new Label()
-    percentageLabel.Text <- sprintf "Percentage: %.1f%%" percentage
-    percentageLabel.Font <- new Font("Arial", 16.0f)
-    percentageLabel.Size <- Size(740, 35)
-    percentageLabel.Location <- Point(20, 225)
-    percentageLabel.TextAlign <- ContentAlignment.MiddleCenter
+    // Anti-aliased Circular Score Ring
+    let ringPanel = new Theme.BufferedPanel()
+    ringPanel.Location <- Point(217, 62)
+    ringPanel.Size <- Size(146, 146)
+    ringPanel.BackColor <- Theme.Surface
 
-    let feedbackColor =
-        if percentage >= 75.0 then Color.DarkGreen
-        elif percentage >= 50.0 then Color.DarkOrange
-        else Color.Firebrick
+    ringPanel.Paint.Add(fun e ->
+        let g = e.Graphics
+        g.SmoothingMode <- SmoothingMode.AntiAlias
 
-    let feedbackLabel = new Label()
-    feedbackLabel.Text <- feedback
-    feedbackLabel.Font <- new Font("Arial", 18.0f, FontStyle.Bold)
-    feedbackLabel.ForeColor <- feedbackColor
-    feedbackLabel.Size <- Size(740, 40)
-    feedbackLabel.Location <- Point(20, 275)
-    feedbackLabel.TextAlign <- ContentAlignment.MiddleCenter
+        let pad = 12.0f
+        let arcRect = RectangleF(pad, pad, float32 ringPanel.Width - pad * 2.0f, float32 ringPanel.Height - pad * 2.0f)
 
-    let takeNewQuizButton = new Button()
-    takeNewQuizButton.Text <- "Take New Quiz"
-    takeNewQuizButton.Font <- new Font("Arial", 12.0f, FontStyle.Bold)
-    takeNewQuizButton.Size <- Size(180, 45)
-    takeNewQuizButton.Location <- Point(210, 355)
+        use trackPen = new Pen(Theme.LavenderTrack, 12.0f)
+        g.DrawEllipse(trackPen, arcRect)
+
+        let clampedPct = max 0.0 (min 100.0 percentage)
+        let sweepAngle = float32 (clampedPct * 3.6)
+
+        if sweepAngle > 0.0f then
+            use progressPen = new Pen(accentColor, 12.0f)
+            progressPen.StartCap <- LineCap.Round
+            progressPen.EndCap <- LineCap.Round
+            g.DrawArc(progressPen, arcRect, -90.0f, sweepAngle)
+
+        use pctFont = new Font("Segoe UI", 20.0f, FontStyle.Bold)
+        TextRenderer.DrawText(
+            g,
+            sprintf "%.0f%%" clampedPct,
+            pctFont,
+            ringPanel.ClientRectangle,
+            Theme.Dark,
+            TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter
+        )
+    )
+
+    // Feedback Pill Badge
+    let feedbackBadge =
+        Theme.createPillBadge
+            feedback
+            badgeSoftBg
+            accentColor
+            (Point(185, 220))
+            (Size(210, 32))
+
+    // Helper for small rounded stat tiles
+    let createStatTile (labelText: string) (valueText: string) (location: Point) =
+        let tile = new Theme.BufferedPanel()
+        tile.Location <- location
+        tile.Size <- Size(212, 58)
+        tile.BackColor <- Theme.Surface
+
+        tile.Paint.Add(fun e ->
+            let g = e.Graphics
+            g.SmoothingMode <- SmoothingMode.AntiAlias
+            let rect = RectangleF(1.0f, 1.0f, float32 (tile.Width - 3), float32 (tile.Height - 3))
+            use path = Theme.createRoundedPath rect 12.0f
+            use bgBrush = new SolidBrush(Theme.Background)
+            g.FillPath(bgBrush, path)
+            use pen = new Pen(Theme.Border, 1.0f)
+            g.DrawPath(pen, path)
+
+            let topRect = Rectangle(0, 7, tile.Width, 18)
+            let bottomRect = Rectangle(0, 26, tile.Width, 26)
+            TextRenderer.DrawText(
+                g,
+                labelText,
+                Theme.fontSmallBold,
+                topRect,
+                Theme.MutedText,
+                TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter
+            )
+            TextRenderer.DrawText(
+                g,
+                valueText,
+                Theme.fontSubheading,
+                bottomRect,
+                Theme.Dark,
+                TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter
+            )
+        )
+
+        tile
+
+    let scoreTile =
+        createStatTile "SCORE" (sprintf "%d / %d" score totalMarks) (Point(66, 266))
+
+    let percentTile =
+        createStatTile "PERCENTAGE" (sprintf "%.1f%%" percentage) (Point(302, 266))
+
+    // Action Buttons
+    let takeNewQuizButton =
+        Theme.createPrimaryButton "Take New Quiz" (Size(212, 46)) (Point(66, 344))
 
     takeNewQuizButton.Click.Add(fun _ ->
         onTakeNewQuiz ()
     )
 
-    let exitButton = new Button()
-    exitButton.Text <- "Exit"
-    exitButton.Font <- new Font("Arial", 12.0f)
-    exitButton.Size <- Size(150, 45)
-    exitButton.Location <- Point(420, 355)
+    let exitButton =
+        Theme.createSecondaryButton "Exit" (Size(212, 46)) (Point(302, 344))
 
     exitButton.Click.Add(fun _ ->
         onExit ()
     )
 
-    form.Controls.Add(titleLabel)
-    form.Controls.Add(studentLabel)
-    form.Controls.Add(scoreLabel)
-    form.Controls.Add(percentageLabel)
-    form.Controls.Add(feedbackLabel)
-    form.Controls.Add(takeNewQuizButton)
-    form.Controls.Add(exitButton)
+    card.Controls.Add(studentLabel)
+    card.Controls.Add(ringPanel)
+    card.Controls.Add(feedbackBadge)
+    card.Controls.Add(scoreTile)
+    card.Controls.Add(percentTile)
+    card.Controls.Add(takeNewQuizButton)
+    card.Controls.Add(exitButton)
 
+    form.Controls.Add(headerBar)
+    form.Controls.Add(card)
     form.AcceptButton <- takeNewQuizButton
 
     form
