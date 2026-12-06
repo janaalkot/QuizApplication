@@ -14,6 +14,7 @@
 		<Compile Include="QuizLogic.fs" />
 		<Compile Include="StartForm.fs" />
 		<Compile Include="MainForm.fs" />
+		<Compile Include="ResultForm.fs" />
 		<Compile Include="Program.fs" />
 	</ItemGroup>
 

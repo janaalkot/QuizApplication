@@ -25,6 +25,8 @@ let createMainForm
     form.Size <- Size(850, 600)
     form.StartPosition <- FormStartPosition.CenterScreen
     form.BackColor <- Color.White
+    form.FormBorderStyle <- FormBorderStyle.FixedSingle
+    form.MaximizeBox <- false
 
     let studentLabel = new Label()
     studentLabel.Text <- sprintf "Student: %s" studentName
@@ -53,6 +55,7 @@ let createMainForm
     let answerPanel = new Panel()
     answerPanel.Location <- Point(30, 245)
     answerPanel.Size <- Size(760, 200)
+    answerPanel.AutoScroll <- true
 
     let previousButton = new Button()
     previousButton.Text <- "Previous"
@@ -90,11 +93,13 @@ let createMainForm
                answers <- Map.remove question.Id answers
             else
                answers <- Map.add question.Id answer answers
-    let getUnansweredQuestions () = 
+    let getUnansweredQuestionNumbers () =
         questionList
-        |> List.filter (fun (questionId, _) ->
-        not (Map.containsKey questionId answers)
-    )
+        |> List.mapi (fun index (questionId, _) -> (index + 1, questionId))
+        |> List.filter (fun (_, questionId) ->
+            not (Map.containsKey questionId answers)
+        )
+        |> List.map fst
 
     let showQuestion () =
         if totalQuestions > 0 then
@@ -168,40 +173,38 @@ let createMainForm
     )
 
     submitButton.Click.Add(fun _ ->
-    saveAnswer ()
+        saveAnswer ()
 
-    let unansweredQuestions = getUnansweredQuestions ()
+        let unansweredQuestionNumbers = getUnansweredQuestionNumbers ()
 
-    if not (List.isEmpty unansweredQuestions) then
+        if not (List.isEmpty unansweredQuestionNumbers) then
 
-        let unansweredNumbers =
-            unansweredQuestions
-            |> List.map (fun (_, question) ->
-                string question.Id
-            )
-            |> String.concat ", "
+            let unansweredNumbers =
+                unansweredQuestionNumbers
+                |> List.map string
+                |> String.concat ", "
 
-        MessageBox.Show(
-            sprintf
-                "You haven't answered all questions.\nUnanswered questions: %s\n\nPlease answer them before submitting."
-                unansweredNumbers,
-            "Unanswered Questions",
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Warning
-        ) |> ignore
-
-    else
-
-        let result =
             MessageBox.Show(
-                "Are you sure you want to submit your quiz?",
-                "Confirm Submission",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question
-            )
+                sprintf
+                    "You haven't answered all questions.\nUnanswered questions: %s\n\nPlease answer them before submitting."
+                    unansweredNumbers,
+                "Unanswered Questions",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            ) |> ignore
 
-        if result = DialogResult.Yes then
-            onSubmit answers
+        else
+
+            let result =
+                MessageBox.Show(
+                    "Are you sure you want to submit your quiz?",
+                    "Confirm Submission",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question
+                )
+
+            if result = DialogResult.Yes then
+                onSubmit answers
     )
 
     form.Controls.Add(studentLabel)

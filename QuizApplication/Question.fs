@@ -17,10 +17,13 @@ type Question = {
 }
 with
     member this.IsCorrect(studentAnswer: string) : bool =
-        let normalizedAnswer = studentAnswer.Trim()
-        (this.CorrectAnswer :: this.AcceptedAnswers)
-        |> List.exists (fun accepted ->
-            String.Equals(accepted.Trim(), normalizedAnswer, StringComparison.OrdinalIgnoreCase))
+        if String.IsNullOrWhiteSpace(studentAnswer) then
+            false
+        else
+            let normalizedAnswer = studentAnswer.Trim()
+            (this.CorrectAnswer :: this.AcceptedAnswers)
+            |> List.exists (fun accepted ->
+                String.Equals(accepted.Trim(), normalizedAnswer, StringComparison.OrdinalIgnoreCase))
 
 let createMultipleChoiceQuestion (id: int) (text: string) (choices: string list) (correctAnswer: string) (marks: int) : Question =
     {
