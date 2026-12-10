@@ -37,6 +37,28 @@ let questions =
             ["Thor"; "Iron Man"; "Hulk"; "Captain America"]
             "Hulk"
             2)
+
+        (5, createWrittenQuestion
+            5
+            "Complete Tony Stark's quote: I love you..."
+            "3000"
+            [
+                "Three thousand"
+                "3,000"
+                "I love you 3000"
+            ]
+            2)
+
+        (6, createWrittenQuestion
+            6
+            "What is the name of Thor and Loki's escape trick in Thor: Ragnarok?"
+            "Get Help"
+            [
+                "get help"
+                "GetHelp"
+                "Get help!"
+            ]
+            2)
     ]
 
 let getQuestion questionId = Map.tryFind questionId questions
