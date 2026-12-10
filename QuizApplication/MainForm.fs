@@ -13,6 +13,7 @@ let createMainForm
 
     let questionList = questions |> Map.toList
     let totalQuestions = questionList.Length
+    let totalMarks = QuizLogic.calculateTotalMarks questions
 
     let mutable currentIndex = 0
     let mutable answers: Map<int, string> = Map.empty
@@ -157,6 +158,24 @@ let createMainForm
     let submitButton =
         Theme.createSuccessButton "Submit Quiz" (Size(155, 44)) (Point(665, 548))
 
+    // Live score tracker shown between Previous and Next buttons
+    let scoreLabel = new Label()
+    scoreLabel.Font <- Theme.fontBodyBold
+    scoreLabel.ForeColor <- Theme.Secondary
+    scoreLabel.BackColor <- Color.Transparent
+    scoreLabel.Size <- Size(460, 44)
+    scoreLabel.Location <- Point(190, 548)
+    scoreLabel.TextAlign <- ContentAlignment.MiddleCenter
+
+    let refreshScore () =
+        let currentScore = QuizLogic.calculateScore questions answers
+        scoreLabel.Text <-
+            sprintf "Answered %d / %d   •   Score: %d / %d"
+                answers.Count
+                totalQuestions
+                currentScore
+                totalMarks
+
     let refreshNavPills () =
         navPills |> List.iter (fun (_, pill) -> pill.Invalidate())
 
@@ -179,6 +198,7 @@ let createMainForm
                 answers <- Map.add question.Id answer answers
 
             refreshNavPills ()
+            refreshScore ()
 
     let getUnansweredQuestionNumbers () =
         questionList
@@ -286,6 +306,7 @@ let createMainForm
                         answers <- Map.add question.Id choice answers
                         choiceCards |> List.iter (fun (_, c) -> c.Invalidate())
                         refreshNavPills ()
+                        refreshScore ()
                     )
 
                     choiceCards <- (choice, card) :: choiceCards
@@ -334,6 +355,7 @@ let createMainForm
                 textBox.Leave.Add(fun _ ->
                     isFocused <- false
                     inputBox.Invalidate()
+                    refreshScore ()
                 )
                 textBox.TextChanged.Add(fun _ ->
                     let currentText = textBox.Text.Trim()
@@ -478,7 +500,9 @@ let createMainForm
     form.Controls.Add(previousButton)
     form.Controls.Add(nextButton)
     form.Controls.Add(submitButton)
+    form.Controls.Add(scoreLabel)
 
     showQuestion ()
+    refreshScore ()
 
     form
