@@ -12,8 +12,10 @@
 		<Compile Include="Question.fs" />
 		<Compile Include="QuizData.fs" />
 		<Compile Include="QuizLogic.fs" />
+		<Compile Include="Theme.fs" />
 		<Compile Include="StartForm.fs" />
 		<Compile Include="MainForm.fs" />
+		<Compile Include="ResultForm.fs" />
 		<Compile Include="Program.fs" />
 	</ItemGroup>
 
