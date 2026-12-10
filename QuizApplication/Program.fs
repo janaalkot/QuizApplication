@@ -1,56 +1,64 @@
-﻿
-open System
+﻿open System
 open System.Windows.Forms
 
+[<STAThread>]
 [<EntryPoint>]
 let main _ =
 
     Application.EnableVisualStyles()
     Application.SetCompatibleTextRenderingDefault(false)
 
-    let mutable startForm: Form = null
+    let context = new ApplicationContext()
 
-    startForm <-
-        StartForm.createStartForm (fun studentName ->
+    let switchToForm (nextForm: Form) =
+        let previousForm = context.MainForm
+        context.MainForm <- nextForm
+        nextForm.Show()
 
-            let quizForm =
-                MainForm.createMainForm
-                    studentName
-                    QuizData.questions
-                    (fun answers ->
+        if not (isNull previousForm) then
+            previousForm.Close()
+            previousForm.Dispose()
 
-                        let score =
-                            QuizLogic.calculateScore QuizData.questions answers
+    let totalQuestions = QuizData.questions.Count
+    let totalMarks = QuizLogic.calculateTotalMarks QuizData.questions
 
-                        let totalMarks =
-                            QuizLogic.calculateTotalMarks QuizData.questions
-
-                        let percentage =
-                            QuizLogic.calculatePercentage score totalMarks
-
-                        let feedback =
-                            QuizLogic.getFeedback percentage
-
-                        MessageBox.Show(
-                            sprintf
-                                "Student: %s\nScore: %d / %d\nPercentage: %.1f%%\n%s"
-                                studentName
-                                score
-                                totalMarks
-                                percentage
-                                feedback,
-                            "Quiz Results"
-                        ) |> ignore
-                    )
-
-            quizForm.FormClosed.Add(fun _ ->
-                Application.Exit()
+    let rec showStartForm () =
+        let startForm =
+            StartForm.createStartForm totalQuestions totalMarks (fun studentName ->
+                showMainForm studentName
             )
 
-            startForm.Hide()
-            quizForm.Show()
-        )
+        switchToForm startForm
 
-    Application.Run(startForm)
+    and showMainForm (studentName: string) =
+        let quizForm =
+            MainForm.createMainForm
+                studentName
+                QuizData.questions
+                (fun answers ->
+                    let score = QuizLogic.calculateScore QuizData.questions answers
+                    let percentage = QuizLogic.calculatePercentage score totalMarks
+                    let feedback = QuizLogic.getFeedback percentage
+
+                    showResultForm studentName score totalMarks percentage feedback
+                )
+
+        switchToForm quizForm
+
+    and showResultForm studentName score totalMarks percentage feedback =
+        let resultForm =
+            ResultForm.createResultForm
+                studentName
+                score
+                totalMarks
+                percentage
+                feedback
+                (fun () -> showStartForm ())
+                (fun () -> Application.Exit())
+
+        switchToForm resultForm
+
+    showStartForm ()
+    Application.Run(context)
 
     0
