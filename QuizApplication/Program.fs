@@ -25,10 +25,18 @@ let main _ =
     let rec showStartForm () =
         let startForm =
             StartForm.createStartForm totalQuestions totalMarks (fun studentName ->
-                showMainForm studentName
+                showLoadingForm studentName
             )
 
         switchToForm startForm
+
+    and showLoadingForm (studentName: string) =
+        let loadingForm =
+            LoadingForm.createLoadingForm studentName (fun () ->
+                showMainForm studentName
+            )
+
+        switchToForm loadingForm
 
     and showMainForm (studentName: string) =
         let quizForm =

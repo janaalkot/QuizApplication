@@ -38,7 +38,7 @@ let createStartForm (questionCount: int) (totalMarks: int) (onStart: string -> u
     title.TextAlign <- ContentAlignment.MiddleCenter
 
     let welcome = new Label()
-    welcome.Text <- "Welcome! Ready to test your knowledge?"
+    welcome.Text <- "Ready to test your Marvel knowledge?"
     welcome.Font <- Theme.fontBody
     welcome.ForeColor <- Theme.MutedText
     welcome.BackColor <- Color.Transparent

@@ -8,15 +8,24 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-
 		<Compile Include="Question.fs" />
 		<Compile Include="QuizData.fs" />
 		<Compile Include="QuizLogic.fs" />
 		<Compile Include="Theme.fs" />
 		<Compile Include="StartForm.fs" />
+		<Compile Include="LoadingForm.fs" />
 		<Compile Include="MainForm.fs" />
 		<Compile Include="ResultForm.fs" />
 		<Compile Include="Program.fs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="Assets\avengers_logo.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+		<Content Include="Assets\endgame.wav">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 	</ItemGroup>
 
 </Project>
