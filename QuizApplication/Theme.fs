@@ -5,20 +5,20 @@ open System.Drawing
 open System.Drawing.Drawing2D
 open System.Windows.Forms
 
-// Light Lavender & Twilight palette built around #DABFFF, #907AD6, #4F518C, #2C2A4A
-let Background = ColorTranslator.FromHtml("#F6F3FF")
+// Marvel / Avengers palette: Marvel Red (#E23636), SHIELD Navy (#151B2E), Captain America Blue (#1E3A5F), Iron Man Gold (#F5C542)
+let Background = ColorTranslator.FromHtml("#F5F6FA")
 let Surface = Color.White
-let Lavender = ColorTranslator.FromHtml("#DABFFF")
-let LavenderSoft = ColorTranslator.FromHtml("#F2EAFF")
-let LavenderTrack = ColorTranslator.FromHtml("#EAE0FF")
-let Border = ColorTranslator.FromHtml("#E0D2FF")
-let Primary = ColorTranslator.FromHtml("#907AD6")
-let PrimaryHover = ColorTranslator.FromHtml("#4F518C")
-let Secondary = ColorTranslator.FromHtml("#4F518C")
-let Dark = ColorTranslator.FromHtml("#2C2A4A")
-let MutedText = ColorTranslator.FromHtml("#6B6794")
-let DisabledBg = ColorTranslator.FromHtml("#EAE5F7")
-let DisabledText = ColorTranslator.FromHtml("#A59EC2")
+let Lavender = ColorTranslator.FromHtml("#F5C542")       // Iron Man Gold (header accents + answered pills)
+let LavenderSoft = ColorTranslator.FromHtml("#FDECEC")   // Soft Marvel Red tint (selected choice + badges)
+let LavenderTrack = ColorTranslator.FromHtml("#E2E8F0")  // Steel Silver (progress track + dividers)
+let Border = ColorTranslator.FromHtml("#CBD5E1")         // Cool Shield Border
+let Primary = ColorTranslator.FromHtml("#E23636")        // Marvel Red (main buttons + active border)
+let PrimaryHover = ColorTranslator.FromHtml("#B71C1C")   // Deep Crimson hover
+let Secondary = ColorTranslator.FromHtml("#1E3A5F")      // SHIELD / Captain America Blue
+let Dark = ColorTranslator.FromHtml("#151B2E")           // Midnight Avengers Navy (header + main text)
+let MutedText = ColorTranslator.FromHtml("#5B6478")      // Steel Grey
+let DisabledBg = ColorTranslator.FromHtml("#E2E6EF")
+let DisabledText = ColorTranslator.FromHtml("#94A3B8")
 
 let Success = ColorTranslator.FromHtml("#10B981")
 let SuccessHover = ColorTranslator.FromHtml("#059669")
